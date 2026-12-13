@@ -121,7 +121,7 @@ function limpaCarro(c, anterior) {
     type: TIPOS.includes(c.type) ? c.type : "Hatch",
     colorName: ou(txt(c.colorName, 30)),
     color: "",
-    shape: SHAPE[c.type] || "hatch",
+    shape: anterior && anterior.type === c.type && anterior.shape ? anterior.shape : SHAPE[c.type] || "hatch",
     year: ou(txt(c.year, 12)),
     km: num(c.km),
     cambio: ou(txt(c.cambio, 40)),
