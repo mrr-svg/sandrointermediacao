@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -8,492 +8,131 @@
 <title>Painel · Sandro Intermediação</title>
 <link rel="icon" href="/logo.webp" type="image/webp">
 <link rel="apple-touch-icon" href="/logo.webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
-<style>
-/* Painel do estoque: mesma identidade do site (azul-marinho + vermelho), pensado para o celular */
-:root{
-  --bg:#08132b; --surface:#0f1f42; --surface-2:#132650; --ink:#e8edf7; --muted:#9aa8c3; --line:#1f3260;
-  --navy:#0b1c45; --red:#e5232d; --red-2:#b5121b; --ok:#3fbf7f; --warn:#f2b84b;
-  --f-display:"Montserrat","Arial Black",system-ui,sans-serif;
-  --f-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  --r:12px; color-scheme:dark;
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0px)}
-h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.05;text-transform:uppercase;text-wrap:balance}
-button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-[hidden]{display:none!important}
-.wrap{max-width:760px;margin:0 auto;padding-inline:16px}
-.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
-.muted{color:var(--muted)}
-
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;min-height:46px}
-.btn-red{background:var(--red);color:#fff}
-.btn-red:hover{background:var(--red-2)}
-.btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--muted)}
-.btn-sm{min-height:38px;padding:8px 14px;font-size:14px}
-.btn[disabled]{opacity:.55;cursor:wait}
-
-/* topo */
-header{position:sticky;top:0;z-index:20;background:var(--navy);padding-top:env(safe-area-inset-top,0px);box-shadow:0 8px 24px -14px #000}
-header .wrap{display:flex;align-items:center;gap:12px;height:62px}
-header img{width:40px;height:40px}
-header .t{display:flex;flex-direction:column;line-height:1.1}
-header .t b{font-family:var(--f-display);font-weight:900;font-size:17px}
-header .t span{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:#ff8a90;text-transform:uppercase}
-header nav{margin-left:auto;display:flex;gap:8px}
-
-/* login */
-#login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
-#login form{width:min(380px,100%);display:flex;flex-direction:column;gap:16px;text-align:center}
-#login img{width:110px;height:110px;margin:0 auto}
-#login h1{font-size:26px}
-
-/* campos */
-label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
-input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;min-width:0;font-size:16px}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(229,35,45,.22)}
-textarea{resize:vertical;min-height:110px;line-height:1.45}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-@media (max-width:520px){.grid3{grid-template-columns:1fr 1fr}}
-.erro{color:#ff8a90;font-size:14px;min-height:1.2em;margin:0}
-
-/* aviso */
-#aviso{position:fixed;left:50%;bottom:calc(var(--av,16px) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;max-width:calc(100vw - 32px);background:var(--surface-2);border-left:4px solid var(--ok);padding:12px 16px;border-radius:10px;box-shadow:0 12px 30px -10px #000;font-size:15px}
-#aviso.erro-av{border-left-color:var(--red)}
-
-/* lista */
-.barra{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;padding-block:24px 16px}
-.barra h2{font-size:28px}
-.busca{margin-bottom:12px}
-.lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;padding-bottom:40px}
-.item{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px}
-.item img,.item .semfoto{width:72px;height:72px;border-radius:8px;object-fit:cover;background:var(--surface-2)}
-.item .semfoto{display:grid;place-items:center;font-size:11px;color:var(--muted);text-align:center;padding:4px}
-.item .info{min-width:0}
-.item .nome{font-weight:700;line-height:1.25}
-.item .det{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .preco{font-family:var(--f-display);font-weight:900;color:var(--red);font-size:15px;margin-top:2px}
-.item .acoes{display:flex;flex-direction:column;gap:6px}
-.item .ordem{display:flex;gap:6px}
-.ico{width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;font-size:16px}
-.ico:hover{border-color:var(--muted)}
-.ico[disabled]{opacity:.3;cursor:default}
-@media (max-width:460px){.item{grid-template-columns:60px 1fr}.item img,.item .semfoto{width:60px;height:60px}.item .acoes{grid-column:1/-1;flex-direction:row;justify-content:flex-end}}
-.vazio{padding:40px 0;text-align:center;color:var(--muted)}
-
-/* formulário */
-#form{padding-block:16px 120px}
-#form h2{font-size:24px;margin:8px 0 18px}
-fieldset{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
-legend{padding:0 6px;font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
-.dica{font-size:13px;color:var(--muted);margin:0}
-.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
-.foto{position:relative;border-radius:10px;overflow:hidden;background:var(--surface-2);aspect-ratio:3/4;max-width:100%}
-.foto img{width:100%;height:100%;object-fit:cover;display:block}
-.foto .capa{position:absolute;top:6px;left:6px;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
-.foto .bts{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:6px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
-.foto .bts button{width:32px;height:32px;border-radius:8px;border:0;background:rgba(8,19,43,.85);color:#fff;cursor:pointer;font-size:15px}
-.foto .bts button[disabled]{opacity:.3}
-.foto.proc{display:grid;place-items:center;font-size:12px;color:var(--muted)}
-.addfoto{background:transparent;border:1.5px dashed var(--line);border-radius:10px;aspect-ratio:3/4;display:grid;place-items:center;text-align:center;color:var(--muted);cursor:pointer;font-size:14px;padding:8px}
-.addfoto:hover{border-color:var(--muted);color:var(--ink)}
-.rodape{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy);box-shadow:0 -10px 24px -12px #000;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
-.rodape .wrap{display:flex;gap:10px;justify-content:flex-end}
-.rodape .btn-red{flex:1;max-width:320px}
-details.colar summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
-details.colar summary::-webkit-details-marker{display:none}
-details.colar summary::before{content:"+";display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--red);color:#fff;font-weight:900}
-details.colar[open] summary::before{content:"–"}
-</style>
+<link rel="stylesheet" href="/painel/painel.css?v=1">
 </head>
 <body>
 
-<!-- LOGIN -->
-<section id="login" hidden>
-  <form id="fLogin" autocomplete="on">
-    <img src="/logo.webp" alt="Sandro Intermediação">
-    <div>
-      <div class="eyebrow">Área restrita</div>
-      <h1 style="margin-top:8px">Painel do estoque</h1>
-    </div>
-    <label class="f" style="text-align:left">Senha
-      <input type="password" id="senha" name="password" autocomplete="current-password" required>
-    </label>
-    <button class="btn btn-red" id="bEntrar" type="submit">Entrar</button>
-    <p class="erro" id="erroLogin" role="alert"></p>
+<section id="vLogin" class="login" hidden>
+  <div class="lfundo" aria-hidden="true"><i></i><i></i><i></i></div>
+  <form class="lbox" id="fLogin" novalidate>
+    <img src="/logo.webp" alt="Sandro Intermediação" class="llogo">
+    <span class="eyebrow">Área restrita</span>
+    <h1>Painel do estoque</h1>
+    <p class="muted">Entre com o e-mail e a senha da loja.</p>
+    <label class="f"><span>E-mail</span><input id="lEmail" type="email" autocomplete="username" inputmode="email" required></label>
+    <label class="f"><span>Senha</span><input id="lSenha" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="lErro" role="alert" hidden></p>
+    <button class="btn main full" id="lBtn" type="submit">Entrar</button>
+    <a class="back" href="/">← Voltar para o site</a>
   </form>
 </section>
 
-<!-- APP -->
-<div id="app" hidden>
-  <header>
-    <div class="wrap">
-      <img src="/logo.webp" alt="">
-      <div class="t"><b>SANDRO</b><span>Painel do estoque</span></div>
-      <nav>
-        <a class="btn btn-ghost btn-sm" href="/" target="_blank" rel="noopener">Ver site</a>
-        <button class="btn btn-ghost btn-sm" id="bSair" type="button">Sair</button>
-      </nav>
-    </div>
+<section id="vApp" hidden>
+  <header class="bar">
+    <img src="/logo.webp" alt="" class="blogo">
+    <div class="bloja"><small>Painel do estoque</small><b>Sandro Intermediação</b></div>
+    <a class="btn ghost sm" href="/" target="_blank" rel="noopener">Ver site</a>
+    <button class="btn ghost sm" id="bSair" type="button">Sair</button>
   </header>
 
-  <!-- LISTA -->
-  <main id="tela-lista" class="wrap">
-    <div class="barra">
-      <div>
-        <div class="eyebrow">No site agora</div>
-        <h2 id="titulo">Estoque</h2>
-      </div>
-      <button class="btn btn-red" id="bNovo" type="button">+ Adicionar carro</button>
+  <main class="wrap">
+    <div class="top">
+      <div><span class="eyebrow">No site agora</span><h1>Estoque</h1><p class="muted" id="resumo"></p></div>
+      <button class="btn main" id="bNovo" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar carro</button>
     </div>
-    <div class="busca"><label class="f" for="busca" style="position:absolute;left:-9999px">Buscar</label>
-      <input type="search" id="busca" placeholder="Buscar por modelo, ano ou cor"></div>
-    <ul class="lista" id="lista"><li class="vazio">Carregando o estoque…</li></ul>
+    <div class="tools">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="busca" type="text" enterkeyhint="search" autocomplete="off" placeholder="Buscar marca ou modelo" aria-label="Buscar"></label>
+    </div>
+    <div id="lista" class="lista" aria-live="polite"></div>
   </main>
+</section>
 
-  <!-- FORMULÁRIO -->
-  <main id="tela-form" class="wrap" hidden>
-    <form id="form" novalidate>
-      <button class="btn btn-ghost btn-sm" type="button" data-voltar>← Voltar</button>
-      <h2 id="fTitulo">Adicionar carro</h2>
-
-      <fieldset>
-        <details class="colar" id="colarBox">
-          <summary>Colar anúncio do WhatsApp</summary>
-          <p class="dica" style="margin:10px 0">Cole aqui a mensagem do carro (aquela com os ✅). O painel preenche os campos sozinho e você só confere.</p>
-          <textarea id="colar" placeholder="🚘 VW/FOX 1.6 PRIME&#10;✅Ano 2011&#10;✅Motor 1.6 FLEX&#10;…&#10;💰 R$ 39.900"></textarea>
-          <button class="btn btn-ghost btn-sm" type="button" id="bColar" style="margin-top:10px">Preencher campos</button>
-        </details>
+<dialog id="ed" aria-labelledby="edTit">
+  <form id="fEd" novalidate>
+    <header class="edh">
+      <button class="icon" type="button" id="edFechar" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="edTit">Novo carro</h2>
+      <button class="btn main sm" type="submit" id="edSalvar">Salvar</button>
+    </header>
+    <div class="edb">
+      <fieldset class="card colar" id="cardColar">
+        <legend><span class="wa" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.3c.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2Z"/></svg></span>Colar anúncio do WhatsApp</legend>
+        <p class="muted small">Cole a mensagem do carro (aquela com os ✅). O painel preenche tudo sozinho e você só confere.</p>
+        <textarea id="eColar" rows="5" placeholder="🚘 VW/FOX 1.6 PRIME&#10;✅Ano 2011&#10;✅Motor 1.6 FLEX&#10;✅Câmbio MEC&#10;💰 R$ 39.900"></textarea>
+        <button class="btn ghost full" type="button" id="bColar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.8L20 10l-5 3.6L16.8 20 12 16.4 7.2 20 9 13.6 4 10l6.1-1.2Z"/></svg>Preencher campos</button>
       </fieldset>
 
-      <fieldset>
-        <legend>Carro</legend>
-        <div class="grid2">
-          <label class="f">Marca *<input id="make" list="lMarcas" required></label>
-          <label class="f">Modelo *<input id="model" required></label>
-        </div>
-        <label class="f">Versão<input id="ver" placeholder="Ex.: Prime 1.6 Flex"></label>
-        <div class="grid3">
-          <label class="f">Tipo<select id="type"><option>Hatch</option><option>Sedã</option><option>Perua</option><option>Minivan</option><option>SUV</option><option>Picape</option></select></label>
-          <label class="f">Ano<input id="year" inputmode="numeric" placeholder="2015"></label>
-          <label class="f">Km<input id="km" inputmode="numeric" placeholder="96000"></label>
-          <label class="f">Câmbio<input id="cambio" list="lCambio"></label>
-          <label class="f">Combustível<input id="comb" list="lComb"></label>
-          <label class="f">Portas<select id="portas"><option value="4">4</option><option value="2">2</option><option value="">—</option></select></label>
-        </div>
-        <div class="grid2">
-          <label class="f">Cor<input id="colorName" list="lCores"></label>
-          <label class="f">Preço (R$)<input id="price" inputmode="numeric" placeholder="39900"></label>
-        </div>
-        <p class="dica">Sem preço, o site mostra "Consulte". Campo vazio não aparece no site.</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>Destaques</legend>
-        <label class="f">Um por linha<textarea id="opts" placeholder="Sem leilão/sinistro&#10;Ar-condicionado&#10;Direção hidráulica"></textarea></label>
-      </fieldset>
-
-      <fieldset>
+      <fieldset class="card">
         <legend>Fotos</legend>
-        <p class="dica">A primeira foto é a capa. Use as setas para mudar a ordem. Fotos na horizontal ou na vertical, até 15.</p>
+        <p class="muted small">A primeira foto é a capa. Use as setas para mudar a ordem.</p>
         <div class="fotos" id="fotos"></div>
-        <input type="file" id="arquivo" accept="image/*" multiple hidden>
+        <input type="file" id="fFotos" accept="image/*" multiple hidden>
       </fieldset>
 
-      <fieldset id="zonaVendido" hidden>
-        <legend>Vendeu?</legend>
-        <p class="dica">Tira o carro do site e apaga as fotos dele.</p>
-        <button class="btn btn-ghost" type="button" id="bVendido">Marcar como vendido</button>
-      </fieldset>
-    </form>
-    <div class="rodape"><div class="wrap">
-      <button class="btn btn-ghost" type="button" data-voltar>Cancelar</button>
-      <button class="btn btn-red" type="button" id="bSalvar">Salvar e publicar</button>
-    </div></div>
-  </main>
-</div>
-
-<div id="aviso" role="status" hidden></div>
-
-<datalist id="lMarcas"><option>Chevrolet</option><option>Citroën</option><option>Fiat</option><option>Ford</option><option>Honda</option><option>Hyundai</option><option>Jeep</option><option>Mitsubishi</option><option>Nissan</option><option>Peugeot</option><option>Renault</option><option>Toyota</option><option>Volkswagen</option></datalist>
-<datalist id="lCambio"><option>Manual</option><option>Automático</option><option>Automático CVT</option><option>Automatizado</option></datalist>
-<datalist id="lComb"><option>Flex</option><option>Gasolina</option><option>Diesel</option><option>Etanol</option><option>Híbrido</option><option>Elétrico</option></datalist>
-<datalist id="lCores"><option>Branco</option><option>Prata</option><option>Preto</option><option>Cinza</option><option>Vermelho</option><option>Azul</option><option>Bege</option><option>Verde</option><option>Marrom</option></datalist>
-
-<script>
-const $ = s => document.querySelector(s);
-const esc = v => String(v ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-const brl = v => v ? v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}) : "Consulte";
-let CARROS = [], editando = null, fotos = [], salvando = false;
-
-async function api(acao, dados = {}){
-  const r = await fetch("/api/painel", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({acao, ...dados})});
-  let j = {}; try { j = await r.json(); } catch {}
-  if(r.status === 401 && acao !== "login"){ mostraLogin(); throw new Error(j.erro || "Entre de novo."); }
-  if(!r.ok) throw new Error(j.erro || "Algo deu errado. Tente de novo.");
-  return j;
-}
-function aviso(msg, erro){
-  const a = $("#aviso"); a.textContent = msg; a.classList.toggle("erro-av", !!erro); a.hidden = false;
-  clearTimeout(aviso.t); aviso.t = setTimeout(() => a.hidden = true, erro ? 7000 : 5000);
-}
-
-/* ---------- login ---------- */
-function mostraLogin(){ $("#app").hidden = true; $("#login").hidden = false; setTimeout(()=>$("#senha").focus(),50); }
-$("#fLogin").addEventListener("submit", async e => {
-  e.preventDefault(); $("#erroLogin").textContent = ""; $("#bEntrar").disabled = true;
-  try { await api("login", {senha: $("#senha").value}); $("#senha").value = ""; abrir(); }
-  catch(err){ $("#erroLogin").textContent = err.message; }
-  finally { $("#bEntrar").disabled = false; }
-});
-$("#bSair").onclick = async () => { try { await api("sair"); } catch {} mostraLogin(); };
-
-async function abrir(){
-  try {
-    const j = await api("estoque");
-    CARROS = j.carros; $("#login").hidden = true; $("#app").hidden = false; telaLista();
-  } catch(err){ if(!$("#login").hidden) return; aviso(err.message, true); }
-}
-
-/* ---------- lista ---------- */
-function telaLista(){
-  document.body.style.setProperty("--av","16px");
-  $("#tela-form").hidden = true; $("#tela-lista").hidden = false; editando = null; scrollTo(0,0); desenhaLista();
-}
-function desenhaLista(){
-  $("#titulo").textContent = `Estoque · ${CARROS.length} ${CARROS.length === 1 ? "carro" : "carros"}`;
-  const q = $("#busca").value.trim().toLowerCase();
-  const lista = CARROS.map((c,i)=>({c,i})).filter(({c}) => !q || [c.make,c.model,c.ver,c.year,c.colorName].join(" ").toLowerCase().includes(q));
-  $("#lista").innerHTML = lista.length ? lista.map(({c,i}) => `
-    <li class="item">
-      ${c.fotos[0] ? `<img src="/${esc(c.fotos[0])}" alt="" loading="lazy">` : `<div class="semfoto">sem foto</div>`}
-      <div class="info">
-        <div class="nome">${esc(c.make)} ${esc(c.model)}</div>
-        <div class="det">${esc([c.ver, c.year, c.km ? c.km.toLocaleString("pt-BR")+" km" : null].filter(Boolean).join(" · "))}</div>
-        <div class="preco">${esc(brl(c.price))}</div>
-      </div>
-      <div class="acoes">
-        <button class="btn btn-ghost btn-sm" data-editar="${esc(c.id)}" type="button">Editar</button>
-        ${q ? "" : `<div class="ordem">
-          <button class="ico" data-sobe="${i}" type="button" aria-label="Subir ${esc(c.model)}" ${i===0?"disabled":""}>↑</button>
-          <button class="ico" data-desce="${i}" type="button" aria-label="Descer ${esc(c.model)}" ${i===CARROS.length-1?"disabled":""}>↓</button>
-        </div>`}
-      </div>
-    </li>`).join("") : `<li class="vazio">${q ? "Nenhum carro encontrado." : "Nenhum carro no estoque. Toque em “Adicionar carro”."}</li>`;
-}
-$("#busca").addEventListener("input", desenhaLista);
-$("#bNovo").onclick = () => telaForm(null);
-$("#lista").addEventListener("click", async e => {
-  const ed = e.target.closest("[data-editar]"); if(ed) return telaForm(CARROS.find(c => c.id === ed.dataset.editar));
-  const s = e.target.closest("[data-sobe],[data-desce]"); if(!s || salvando) return;
-  const i = +(s.dataset.sobe ?? s.dataset.desce), j = s.dataset.sobe != null ? i-1 : i+1;
-  const ids = CARROS.map(c => c.id); [ids[i], ids[j]] = [ids[j], ids[i]];
-  const antes = CARROS.slice(); CARROS = ids.map(id => antes.find(c => c.id === id)); desenhaLista();
-  salvando = true;
-  try { const r = await api("ordem", {ids}); CARROS = r.carros; desenhaLista(); aviso("Ordem salva. O site atualiza em cerca de 1 minuto."); }
-  catch(err){ CARROS = antes; desenhaLista(); aviso(err.message, true); }
-  finally { salvando = false; }
-});
-
-/* ---------- formulário ---------- */
-const CAMPOS = ["make","model","ver","type","year","km","cambio","comb","portas","colorName","price"];
-function telaForm(carro){
-  editando = carro || null; document.body.style.setProperty("--av","92px");
-  $("#tela-lista").hidden = true; $("#tela-form").hidden = false; scrollTo(0,0);
-  $("#fTitulo").textContent = carro ? `Editar ${carro.make} ${carro.model}` : "Adicionar carro";
-  $("#zonaVendido").hidden = !carro; $("#colarBox").open = !carro; $("#colar").value = "";
-  CAMPOS.forEach(k => $("#"+k).value = carro && carro[k] != null ? carro[k] : (k==="type"?"Hatch":k==="portas"?"4":""));
-  $("#opts").value = carro ? carro.opts.join("\n") : "";
-  fotos = carro ? carro.fotos.map(f => ({path:f, src:"/"+f})) : [];
-  desenhaFotos();
-}
-document.querySelectorAll("[data-voltar]").forEach(b => b.onclick = () => {
-  if(salvando) return;
-  if(fotos.some(f => f.base64) && !confirm("Sair sem salvar? As fotos novas serão descartadas.")) return;
-  telaLista();
-});
-
-function desenhaFotos(){
-  $("#fotos").innerHTML = fotos.map((f,i) => f.proc
-    ? `<div class="foto proc">Preparando…</div>`
-    : `<div class="foto">
-        <img src="${f.src}" alt="Foto ${i+1}">
-        ${i===0?'<span class="capa">Capa</span>':""}
-        <div class="bts">
-          <button type="button" data-esq="${i}" aria-label="Mover para a esquerda" ${i===0?"disabled":""}>←</button>
-          <button type="button" data-tira="${i}" aria-label="Remover foto">✕</button>
-          <button type="button" data-dir="${i}" aria-label="Mover para a direita" ${i===fotos.length-1?"disabled":""}>→</button>
+      <fieldset class="card">
+        <legend>Carro</legend>
+        <div class="g2">
+          <label class="f"><span>Marca *</span><input id="eMarca" list="dlMarcas" autocomplete="off" required placeholder="Ex.: Volkswagen"></label>
+          <label class="f"><span>Modelo *</span><input id="eModelo" autocomplete="off" required placeholder="Ex.: Fox"></label>
         </div>
-      </div>`).join("") + (fotos.length < 15 ? `<button type="button" class="addfoto" id="bAddFoto">+ Adicionar fotos</button>` : "");
-}
-$("#fotos").addEventListener("click", e => {
-  if(e.target.closest("#bAddFoto")) return $("#arquivo").click();
-  const b = e.target.closest("button"); if(!b) return;
-  const d = b.dataset;
-  if(d.tira != null){ const [f] = fotos.splice(+d.tira,1); if(f.src.startsWith("blob:")) URL.revokeObjectURL(f.src); }
-  if(d.esq != null){ const i=+d.esq; [fotos[i-1],fotos[i]]=[fotos[i],fotos[i-1]]; }
-  if(d.dir != null){ const i=+d.dir; [fotos[i+1],fotos[i]]=[fotos[i],fotos[i+1]]; }
-  desenhaFotos();
-});
-$("#arquivo").addEventListener("change", async e => {
-  const files = [...e.target.files].slice(0, 15 - fotos.length); e.target.value = "";
-  const novos = files.map(() => ({proc:true})); fotos.push(...novos); desenhaFotos();
-  for(let k=0;k<files.length;k++){
-    try { const r = await comprime(files[k]); Object.assign(novos[k], {proc:false, ...r}); }
-    catch { fotos.splice(fotos.indexOf(novos[k]),1); aviso("Uma foto não pôde ser lida. Tente outra.", true); }
-    desenhaFotos();
-  }
-});
+        <label class="f"><span>Versão</span><input id="eVersao" autocomplete="off" placeholder="Ex.: Prime 1.6 Flex"></label>
+        <label class="f"><span>Categoria</span><select id="eCategoria"></select></label>
+      </fieldset>
 
-// Reduz a foto no próprio celular antes de enviar (até 720×1080, ~120 KB)
-async function comprime(file){
-  let img;
-  try { img = await createImageBitmap(file, {imageOrientation:"from-image"}); }
-  catch {
-    img = await new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = URL.createObjectURL(file); });
-  }
-  const w0 = img.width, h0 = img.height, retrato = h0 >= w0;
-  const maxW = retrato ? 720 : 1080, maxH = retrato ? 1080 : 720;
-  let esc2 = Math.min(1, maxW/w0, maxH/h0), blob, tipo = "image/webp";
-  for(let tent=0; tent<4; tent++){
-    const c = document.createElement("canvas"); c.width = Math.round(w0*esc2); c.height = Math.round(h0*esc2);
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    for(const q of [.72,.62,.52,.42]){
-      blob = await new Promise(r => c.toBlob(r, tipo, q));
-      if(!blob || blob.type !== tipo){ tipo = "image/jpeg"; blob = await new Promise(r => c.toBlob(r, tipo, q)); }
-      if(blob.size <= 130*1024) break;
-    }
-    if(blob.size <= 200*1024) break;
-    esc2 *= .8;
-  }
-  const base64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
-  return {src: URL.createObjectURL(blob), base64};
-}
+      <fieldset class="card">
+        <legend>Preço</legend>
+        <label class="f"><span>Preço à vista</span><div class="money"><b>R$</b><input id="ePreco" inputmode="numeric" autocomplete="off" placeholder="0"></div></label>
+        <label class="check"><input type="checkbox" id="eConsulta"><span>Não mostrar preço (aparece "Consulte")</span></label>
+      </fieldset>
 
-function leForm(){
-  const c = {}; CAMPOS.forEach(k => c[k] = $("#"+k).value.trim());
-  c.opts = $("#opts").value.split("\n").map(s => s.trim()).filter(Boolean);
-  c.fotos = fotos.filter(f => !f.proc).map(f => f.base64 ? {base64:f.base64} : f.path);
-  if(editando) c.id = editando.id;
-  return c;
-}
-$("#bSalvar").onclick = async () => {
-  if(salvando) return;
-  if(fotos.some(f => f.proc)) return aviso("Espere as fotos terminarem de carregar.", true);
-  const c = leForm();
-  if(!c.make || !c.model){ aviso("Preencha marca e modelo.", true); (c.make? $("#model"):$("#make")).focus(); return; }
-  if(!c.fotos.length && !confirm("Salvar sem nenhuma foto?")) return;
-  salvando = true; $("#bSalvar").disabled = true; $("#bSalvar").textContent = "Publicando…";
-  try {
-    const r = await api("salvar", {carro:c});
-    CARROS = r.carros; telaLista();
-    aviso(editando ? "Alterações salvas. O site atualiza em cerca de 1 minuto." : "Carro adicionado. Ele aparece no site em cerca de 1 minuto.");
-  } catch(err){ aviso(err.message, true); }
-  finally { salvando = false; $("#bSalvar").disabled = false; $("#bSalvar").textContent = "Salvar e publicar"; }
-};
-$("#bVendido").onclick = async () => {
-  if(!editando || salvando) return;
-  if(!confirm(`Tirar o ${editando.make} ${editando.model} do site?`)) return;
-  salvando = true; $("#bVendido").disabled = true;
-  try { const r = await api("remover", {id: editando.id}); CARROS = r.carros; telaLista(); aviso("Carro removido. Ele sai do site em cerca de 1 minuto."); }
-  catch(err){ aviso(err.message, true); }
-  finally { salvando = false; $("#bVendido").disabled = false; }
-};
+      <fieldset class="card">
+        <legend>Ficha</legend>
+        <div class="g2">
+          <label class="f"><span>Ano de fabricação</span><input id="eAnoF" inputmode="numeric" maxlength="4" placeholder="2015"></label>
+          <label class="f"><span>Ano do modelo</span><input id="eAnoM" inputmode="numeric" maxlength="4" placeholder="2016"></label>
+        </div>
+        <div class="g2">
+          <label class="f"><span>Quilometragem</span><input id="eKm" inputmode="numeric" placeholder="96.000"></label>
+          <label class="f"><span>Cor</span><input id="eCor" list="dlCores" autocomplete="off" placeholder="Prata"></label>
+        </div>
+        <div class="g2">
+          <label class="f"><span>Câmbio</span><input id="eCambio" list="dlCambio" autocomplete="off" placeholder="Manual"></label>
+          <label class="f"><span>Portas</span><select id="ePortas"><option value="">—</option><option>2</option><option>4</option></select></label>
+        </div>
+        <label class="f"><span>Combustível</span><select id="eComb"><option value="">—</option><option>Flex</option><option>Gasolina</option><option>Etanol</option><option>Diesel</option><option>Híbrido</option><option>Elétrico</option></select></label>
+      </fieldset>
 
-/* ---------- colar anúncio do WhatsApp ---------- */
-const MARCAS = {VW:"Volkswagen",VOLKSWAGEN:"Volkswagen",GM:"Chevrolet",CHEVROLET:"Chevrolet",FORD:"Ford",FIAT:"Fiat",CITROEN:"Citroën","CITROËN":"Citroën",PEUGEOT:"Peugeot",RENAULT:"Renault",TOYOTA:"Toyota",HONDA:"Honda",HYUNDAI:"Hyundai",NISSAN:"Nissan",JEEP:"Jeep",MITSUBISHI:"Mitsubishi",KIA:"Kia"};
-const MODELOS = [ // [nome no anúncio, nome bonito, marca, tipo]
-  ["NEW FIESTA","New Fiesta","Ford","Hatch"],["FIESTA","Fiesta","Ford","Hatch"],["FUSION","Fusion","Ford","Sedã"],["KA","Ka","Ford","Hatch"],["ECOSPORT","EcoSport","Ford","SUV"],["FOCUS","Focus","Ford","Hatch"],["RANGER","Ranger","Ford","Picape"],
-  ["CELTA","Celta","Chevrolet","Hatch"],["ONIX","Onix","Chevrolet","Hatch"],["PRISMA","Prisma","Chevrolet","Sedã"],["CRUZE","Cruze","Chevrolet","Sedã"],["SPIN","Spin","Chevrolet","Minivan"],["VECTRA","Vectra","Chevrolet","Sedã"],["CORSA","Corsa","Chevrolet","Hatch"],["S10","S10","Chevrolet","Picape"],["TRACKER","Tracker","Chevrolet","SUV"],["COBALT","Cobalt","Chevrolet","Sedã"],["AGILE","Agile","Chevrolet","Hatch"],["MONTANA","Montana","Chevrolet","Picape"],["ASTRA","Astra","Chevrolet","Hatch"],
-  ["GOLF VARIANT","Golf Variant","Volkswagen","Perua"],["SPACEFOX","SpaceFox","Volkswagen","Perua"],["GOLF","Golf","Volkswagen","Hatch"],["GOL","Gol","Volkswagen","Hatch"],["FOX","Fox","Volkswagen","Hatch"],["POLO","Polo","Volkswagen","Hatch"],["JETTA","Jetta","Volkswagen","Sedã"],["VOYAGE","Voyage","Volkswagen","Sedã"],["SAVEIRO","Saveiro","Volkswagen","Picape"],["VIRTUS","Virtus","Volkswagen","Sedã"],["T-CROSS","T-Cross","Volkswagen","SUV"],["AMAROK","Amarok","Volkswagen","Picape"],["UP","Up!","Volkswagen","Hatch"],
-  ["GRAND SIENA","Grand Siena","Fiat","Sedã"],["SIENA","Siena","Fiat","Sedã"],["PALIO","Palio","Fiat","Hatch"],["UNO","Uno","Fiat","Hatch"],["ARGO","Argo","Fiat","Hatch"],["MOBI","Mobi","Fiat","Hatch"],["STRADA","Strada","Fiat","Picape"],["TORO","Toro","Fiat","Picape"],["CRONOS","Cronos","Fiat","Sedã"],["PUNTO","Punto","Fiat","Hatch"],["IDEA","Idea","Fiat","Minivan"],["500","500","Fiat","Hatch"],
-  ["SANDERO","Sandero","Renault","Hatch"],["LOGAN","Logan","Renault","Sedã"],["KWID","Kwid","Renault","Hatch"],["DUSTER","Duster","Renault","SUV"],
-  ["COROLLA","Corolla","Toyota","Sedã"],["ETIOS","Etios","Toyota","Hatch"],["HILUX","Hilux","Toyota","Picape"],["YARIS","Yaris","Toyota","Hatch"],
-  ["CIVIC","Civic","Honda","Sedã"],["FIT","Fit","Honda","Hatch"],["CITY","City","Honda","Sedã"],["HR-V","HR-V","Honda","SUV"],
-  ["HB20S","HB20S","Hyundai","Sedã"],["HB20","HB20","Hyundai","Hatch"],["CRETA","Creta","Hyundai","SUV"],
-  ["2008","2008","Peugeot","SUV"],["208","208","Peugeot","Hatch"],["207","207","Peugeot","Hatch"],
-  ["C3","C3","Citroën","Hatch"],["C4","C4","Citroën","Hatch"],
-  ["SENTRA","Sentra","Nissan","Sedã"],["MARCH","March","Nissan","Hatch"],["VERSA","Versa","Nissan","Sedã"],["KICKS","Kicks","Nissan","SUV"],
-  ["RENEGADE","Renegade","Jeep","SUV"],["COMPASS","Compass","Jeep","SUV"]
-];
-const bonito = s => s.split(/\s+/).filter(Boolean).map(w => /^[\d.,]+$/.test(w) || (w.length <= 3 && /[A-Z]/.test(w) && w === w.toUpperCase() && !/^(DE|DO|DA|COM)$/.test(w)) ? w : w[0] + w.slice(1).toLowerCase()).join(" ");
-const frase = s => { s = s.trim().replace(/\s+/g," "); const l = s.toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
-const limpaLinha = s => s.replace(/^[^\p{L}\p{N}]+/u, "").trim();
+      <fieldset class="card">
+        <legend>Destaques do carro</legend>
+        <p class="muted small">Toque para marcar. Aparecem na ficha do site.</p>
+        <div class="itens" id="itens"></div>
+        <div class="addi"><input id="eItemNovo" autocomplete="off" placeholder="Outro item, ex.: Teto solar" aria-label="Outro item"><button class="btn ghost sm" type="button" id="bItem">Adicionar</button></div>
+      </fieldset>
 
-function lerAnuncio(texto){
-  const linhas = texto.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  if(!linhas.length) return null;
-  const r = {opts:[]};
-  let titulo = limpaLinha(linhas[0]).toUpperCase(), motor = null;
+      <fieldset class="card">
+        <legend>No site</legend>
+        <label class="f"><span>Situação</span><select id="eStatus"><option value="disponivel">Disponível</option><option value="reservado">Reservado (continua aparecendo)</option><option value="vendido">Vendido (sai do site)</option></select></label>
+        <label class="check"><input type="checkbox" id="eDestaque"><span>Destaque (aparece primeiro no site)</span></label>
+      </fieldset>
 
-  // marca + modelo + versão a partir do título
-  let resto = titulo;
-  const barra = titulo.match(/^([A-ZÀ-Ü]+)\s*\/\s*(.*)$/);
-  if(barra && MARCAS[barra[1]]){ r.make = MARCAS[barra[1]]; resto = barra[2]; }
-  else { const w = titulo.split(/\s+/)[0]; if(MARCAS[w]){ r.make = MARCAS[w]; resto = titulo.slice(w.length).trim(); } }
-  resto = resto.replace(/\//g," ").replace(/\s+/g," ").trim();
-  const mod = MODELOS.find(([k]) => new RegExp("(^|\\s)"+k.replace(/[-.]/g,"\\$&")+"(\\s|$)").test(resto));
-  if(mod){
-    r.model = mod[1]; r.make = r.make || mod[2]; r.type = mod[3];
-    resto = resto.replace(new RegExp("(^|\\s)"+mod[0].replace(/[-.]/g,"\\$&")+"(\\s|$)")," ").trim();
-  } else if(resto){ const [m, ...v] = resto.split(" "); r.model = bonito(m); resto = v.join(" "); }
-  if(/\bHATCH\b/.test(resto)){ r.type = "Hatch"; resto = resto.replace(/\bHATCH\b/,"").replace(/\s+/g," ").trim(); }
-  resto = resto.replace(/\bHL\b/,"HIGHLINE").replace(/\bTENDENCE\b/,"TENDANCE").replace(/\bTITANIUN\b/,"TITANIUM");
+      <p class="err" id="edErro" role="alert" hidden></p>
+      <button class="btn danger full" type="button" id="edExcluir" hidden>Excluir carro</button>
+    </div>
+  </form>
+  <div class="prog" id="prog" hidden><div class="pbox"><span class="spin"></span><b id="progTxt">Salvando…</b></div></div>
+</dialog>
 
-  for(const bruta of linhas.slice(1)){
-    const l = limpaLinha(bruta), L = l.toUpperCase();
-    let m;
-    if(!l) continue;
-    if((m = L.match(/^ANO\s*:?\s*(\d{4}(?:\s*\/\s*\d{4})?)/))) { r.year = m[1].replace(/\s/g,""); continue; }
-    if((m = L.match(/^KM\s*:?\s*([\d.\s]+)/))) { r.km = m[1].replace(/\D/g,""); continue; }
-    if((m = L.match(/^MOTOR\s*:?\s*(\d[.,]\d)?\s*(TURBO|TSI)?\s*(FLEX|GASOL\w*|DIESEL|ETANOL|ÁLCOOL|ALCOOL)?/))) {
-      motor = m[1] ? m[1].replace(",",".") : null;
-      if(m[3]) r.comb = /GASOL/.test(m[3]) ? "Gasolina" : bonito(m[3]);
-      continue;
-    }
-    if((m = L.match(/^C[ÂA]MBIO\s*:?\s*(.*)$/))) {
-      const v = m[1];
-      if(/MEC|MANU/.test(v)) r.cambio = "Manual";
-      else if(/CVT/.test(v)) r.cambio = "Automático CVT";
-      else if(/AUT/.test(v)) { const x = v.match(/(\d+)\s*MARCHAS/); r.cambio = "Automático" + (/POWERSHIFT/.test(v)?" (Powershift)": x ? ` (${x[1]} marchas)` : ""); }
-      else r.cambio = frase(v);
-      continue;
-    }
-    if((m = L.match(/^PORTAS?\s*:?\s*(\d)/))) { r.portas = m[1]; continue; }
-    if((m = L.match(/^COR\s*:?\s*(.+)$/))) { r.colorName = bonito(m[1]); continue; }
-    if((m = L.match(/^COMBUST[ÍI]VEL\s*:?\s*(.+)$/))) { r.comb = bonito(m[1]); continue; }
-    if(/R\$|^VALOR|^PRE[ÇC]O/.test(L)){
-      const v = L.match(/([\d]{1,3}(?:\.\d{3})+|\d{4,})(?:,\d{2})?/);
-      if(/FIPE/.test(L)) continue;
-      if(v){ r.price = v[1].replace(/\D/g,""); if(/REPASSE/.test(L)) r.opts.unshift("Valor de repasse"); continue; }
-    }
-    if(/LEIL[ÃA]O|SINISTRO/.test(L)){ if(/N[ÃA]O/.test(L)) r.opts.unshift("Sem leilão/sinistro"); continue; }
-    if(/^\p{Emoji}/u.test(bruta) || /^[-•*]/.test(bruta) || linhas.length > 3) r.opts.push(frase(l).replace(/\bpneus\b/,"pneus").replace(/^(\d+) pneus/,"$1 pneus"));
-  }
-  r.ver = bonito([resto, motor && !resto.includes(motor) ? motor : null, r.comb === "Flex" && !/FLEX/.test(resto) ? "FLEX" : null].filter(Boolean).join(" ")).replace(/\bFlex\b/i,"Flex");
-  if(/aut/i.test(r.cambio||"") && !/aut/i.test(r.ver)) r.ver += " Automático";
-  r.opts = [...new Set(r.opts)];
-  return r;
-}
-$("#bColar").onclick = () => {
-  const r = lerAnuncio($("#colar").value);
-  if(!r || !r.model) return aviso("Não consegui ler essa mensagem. Preencha os campos à mão.", true);
-  CAMPOS.forEach(k => { if(r[k] != null && r[k] !== "") $("#"+k).value = r[k]; });
-  if(r.opts.length) $("#opts").value = r.opts.join("\n");
-  $("#colarBox").open = false;
-  aviso("Campos preenchidos. Confira tudo e escolha as fotos.");
-  $("#make").scrollIntoView({behavior:"smooth", block:"center"});
-};
+<datalist id="dlMarcas"></datalist>
+<datalist id="dlCambio"><option value="Manual"><option value="Automático"><option value="Automático CVT"><option value="Automatizado"></datalist>
+<datalist id="dlCores"><option value="Branco"><option value="Prata"><option value="Preto"><option value="Cinza"><option value="Vermelho"><option value="Azul"><option value="Bege"><option value="Verde"><option value="Marrom"></datalist>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="festa" id="festa" aria-hidden="true"></div>
+<div class="boot" id="boot"><img src="/logo.webp" alt="" class="bootlogo"><span class="spin"></span></div>
 
-abrir();
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="/painel/painel.js?v=1"></script>
 </body>
 </html>

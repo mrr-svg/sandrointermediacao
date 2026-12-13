@@ -149,6 +149,7 @@ select:focus,input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
 .dots{position:absolute;bottom:12px;left:0;right:0;z-index:2;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .dots i{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.15);transition:width .3s var(--ease),background .3s}
 .dots i.on{width:20px;background:#fff}
+.tag.res{top:46px;background:var(--red);color:#fff}
 .count-badge{position:absolute;bottom:10px;right:12px;z-index:2;font-family:var(--f-mono);font-size:11px;color:#fff;background:rgba(15,37,87,.75);padding:3px 7px;border-radius:4px;font-variant-numeric:tabular-nums}
 .car:hover .media svg{transform:translateX(10px)}
 .wheel{transform-box:fill-box;transform-origin:center}
@@ -409,20 +410,37 @@ dialog::backdrop{background:rgba(5,12,30,.7);backdrop-filter:blur(3px)}
 const WHATS = "5547991472823";
 
 let CARS = [];
-/* O estoque fica em estoque.json e é editado pelo painel (/painel). */
+/* O estoque vem do Supabase (projeto vitrine-lojas) e é editado pelo painel (/painel).
+   Se o Supabase não responder, o site usa a cópia de reserva em estoque.json. */
+const SUPA_URL = "https://bglaenmqjgyeaajjfsvl.supabase.co";
+const SUPA_KEY = "sb_publishable_Ilt6DR0xRLm6bUrG1ZT97g_RB0z5iNY"; // chave pública (só leitura)
+const LOJA_ID = "903153ed-5059-4ef0-a31d-0b82b65b35e7";
 const esc = v => String(v).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const SHAPE = {"Sedã":"sedan"};
+const CORES = {branco:"#f2f3f5",prata:"#b8bec6",preto:"#16181c",cinza:"#6b7078",grafite:"#4a4f57",vermelho:"#c8282e",azul:"#1f7fd1",
+  bege:"#cbb994",verde:"#2f6b3a",marrom:"#5a3a22",amarelo:"#e0b528",laranja:"#d9661f",vinho:"#6e1b24",dourado:"#b8954a"};
+const corHex = n => { const k=Object.keys(CORES).find(c=>String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").startsWith(c)); return k?CORES[k]:"#b8bec6"; };
+const fotoURL = f => /^fotos\/[\w.-]+$/.test(f) ? f
+  : /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[\w.-]+$/i.test(f) ? SUPA_URL+"/storage/v1/object/public/fotos/"+f : null;
+// Converte uma linha do Supabase para o formato usado pelo site
+const doSupabase = v => ({
+  id:v.id, make:v.marca, model:v.modelo, ver:v.versao, type:v.categoria||"Hatch", colorName:v.cor,
+  year: v.ano_fabricacao && v.ano_modelo && v.ano_fabricacao!==v.ano_modelo ? v.ano_fabricacao+"/"+v.ano_modelo : (v.ano_modelo||v.ano_fabricacao||null),
+  km:v.km, cambio:v.cambio, comb:v.combustivel, portas:v.portas, price:v.preco, opts:v.opcionais, fotos:v.fotos,
+  reservado: v.status==="reservado", shape: v.modelo==="500" ? "mini" : null
+});
 function normaliza(c, i){
   const t = v => v==null || v==="" ? null : esc(v);
   return {
     id: String(c.id).replace(/[^\w-]/g,""), make:t(c.make)||"", model:t(c.model)||"", ver:t(c.ver)||"",
-    type:t(c.type)||"Hatch", colorName:t(c.colorName), year:t(c.year), y: parseInt(c.year)||0,
+    type:t(c.type)||"Hatch", colorName:t(c.colorName), year:t(c.year), y: parseInt(String(c.year).slice(-4))||0,
     km: Number.isFinite(+c.km) && c.km!==null && c.km!=="" ? +c.km : null,
     cambio:t(c.cambio), comb:t(c.comb), portas: c.portas ? +c.portas : null,
     price: c.price ? +c.price : null, opts:(c.opts||[]).map(esc),
-    fotos:(c.fotos||[]).filter(f=>/^fotos\/[\w.-]+$/.test(f)),
-    color: /^#[0-9a-f]{6}$/i.test(c.color||"") ? c.color : "#b8bec6",
+    fotos:(c.fotos||[]).map(fotoURL).filter(Boolean),
+    color: /^#[0-9a-f]{6}$/i.test(c.color||"") ? c.color : corHex(c.colorName),
     shape: ["hatch","sedan","mini"].includes(c.shape) ? c.shape : (SHAPE[c.type]||"hatch"),
+    reservado: !!c.reservado,
     ordem: i
   };
 }
@@ -498,7 +516,7 @@ function render(){
   if(key==="ordem") list.sort((a,b)=>a.ordem-b.ordem); else list.sort((a,b)=>dir==="asc"?val(a)-val(b):val(b)-val(a));
   grid.innerHTML=list.length?list.map((c,i)=>`
     <article class="car" style="--i:${i}" data-id="${c.id}">
-      ${carousel(c,`<span class="tag">${c.type}</span><span class="price${c.price?'':' ask'}">${priceTxt(c)}</span>`)}
+      ${carousel(c,`<span class="tag">${c.type}</span>${c.reservado?'<span class="tag res">Reservado</span>':''}<span class="price${c.price?'':' ask'}">${priceTxt(c)}</span>`)}
       <div class="car-body">
         <span class="make">${c.make}</span>
         <h3>${c.model}</h3>
@@ -586,14 +604,20 @@ addEventListener("scroll",()=>hdr.classList.toggle("scrolled",scrollY>20),{passi
 
 async function iniciar(){
   try{
+    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(`${SUPA_URL}/rest/v1/veiculos?select=*&loja_id=eq.${LOJA_ID}&status=neq.vendido&order=destaque.desc,created_at.desc`,
+      {headers:{apikey:SUPA_KEY}, signal:ctl.signal});
+    clearTimeout(timer);
+    if(!r.ok) throw new Error(r.status);
+    CARS=(await r.json()).map(doSupabase).map(normaliza);
+  }catch(e){ try{
     const r=await fetch("/estoque.json",{cache:"no-cache"});
     if(!r.ok) throw new Error(r.status);
-    const d=await r.json();
-    CARS=(d.carros||[]).map(normaliza);
-  }catch(e){
+    CARS=((await r.json()).carros||[]).map(normaliza);
+  }catch(e2){
     grid.innerHTML=`<p class="empty">Não foi possível carregar o estoque agora. Fale com a gente pelo WhatsApp.</p>`;
     return;
-  }
+  }}
   const tipos=[...new Set(CARS.map(c=>c.type))];
   const box=document.querySelector(".filters"), sel=document.getElementById("sort");
   tipos.forEach(t=>sel.insertAdjacentHTML("beforebegin",`<button class="chip" data-f="${t}" aria-pressed="false">${t}</button>`));
